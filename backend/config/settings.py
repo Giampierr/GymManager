@@ -28,12 +28,18 @@ else:
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY")
+DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
 
-if not SECRET_KEY:
+
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "django-insecure-clave-solo-para-desarrollo-local"
+)
+
+if not DEBUG and not os.environ.get("SECRET_KEY"):
     raise ValueError("La variable SECRET_KEY no está configurada")
 
-DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
+
 
 ALLOWED_HOSTS = os.environ.get(
     "ALLOWED_HOSTS", "localhost,127.0.0.1"
