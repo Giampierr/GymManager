@@ -7,8 +7,7 @@ import { Observable ,map} from 'rxjs';
 import { DataService } from './data.service';
 import { Usuario, Rol } from './models';
 import { LoginRequest, LoginRespuesta } from './models/auth.models';
-
-// ==========================================
+import { environment } from '../../environments/environment';
 // THEME SERVICE
 // ==========================================
 
@@ -88,7 +87,7 @@ export class AuthService {
   private data = inject(DataService);
   private router = inject(Router);
 
-  private readonly API = 'http://127.0.0.1:8000/api/accounts';
+  private readonly API = `${environment.apiUrl}/accounts`;
 
   constructor() {
     this.restaurarSesion();
