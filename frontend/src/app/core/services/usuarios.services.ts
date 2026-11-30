@@ -22,6 +22,16 @@ export class UsuariosService {
 
   // Aquí agregaremos:
   // crear()
+
+  crear(usuario: {
+    id_rol: number;
+    nombres: string;
+    apellidos: string;
+    correo: string;
+    password: string;
+  }): Observable<any> {
+    return this.http.post(this.API, usuario);
+  }
   // actualizar()
   // cambiarEstado()
   // restablecerPassword()

@@ -117,7 +117,6 @@ export class UsuariosComponent implements OnInit {
     this.ver.set(false);
 
     this.form.set({
-      usuario: '',
       nombre: '',
       apellido: '',
       correo: '',
@@ -147,7 +146,48 @@ export class UsuariosComponent implements OnInit {
   guardar(): void {
     this.intento.set(true);
 
-    // Pendiente: conectar POST y PUT con Django.
+    const f = this.form();
+
+    if (!f) return;
+
+    if (
+      !f.nombre?.trim() ||
+      !f.apellido?.trim() ||
+      !f.correo?.trim() ||
+      !f.password ||
+      f.password.length < 8
+    ) {
+      return;
+    }
+
+    const idsRoles: Record<Rol, number> = {
+      'Administrador': 1,
+      'Recepción': 2,
+      'Entrenador': 3
+    };
+
+    const nuevoUsuario = {
+      id_rol: idsRoles[f.rol as Rol],
+      nombres: f.nombre.trim(),
+      apellidos: f.apellido.trim(),
+      correo: f.correo.trim(),
+      password: f.password
+    };
+
+    this.usuariosService.crear(nuevoUsuario).subscribe({
+      next: (respuesta) => {
+        this.toast.ok(respuesta.mensaje || "Usuario creado correctamente");
+        this.form.set(null);
+        this.listarUsuarios();
+      },
+      error: (err) => {
+        console.error('Error al crear usuario:', err);
+
+        this.toast.error(
+          err.error?.mensaje ?? 'No se pudo registrar el usuario.'
+        );
+      }
+    });
   }
 
   // ==========================================
