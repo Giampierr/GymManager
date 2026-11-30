@@ -123,6 +123,20 @@ class UsuarioManager(BaseUserManager):
         return usuario
 
 
+    def create_superuser(self, correo, password=None, **extra_fields):
+
+        if not password:
+            raise ValueError("La contraseña es obligatoria")
+
+        extra_fields.setdefault("estado", Estado.ACTIVO)
+
+        return self.create_user(
+            correo=correo,
+            password=password,
+            **extra_fields
+        )
+
+
 # ==========================
 # MODELO USUARIO
 # ==========================
