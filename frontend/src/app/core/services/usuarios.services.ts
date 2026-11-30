@@ -46,5 +46,15 @@ export class UsuariosService {
     );
   }
   //Actualizar
+
+  actualizar(id: number, usuario: {
+    id_rol?: number;
+    nombres?: string;
+    apellidos?: string;
+    correo?: string;
+    password?: string;
+  }): Observable<any> {
+    return this.http.patch(`${this.API}${id}/`, usuario);
+  }
   // restablecerPassword()
 }

@@ -150,13 +150,22 @@ export class UsuariosComponent implements OnInit {
 
     if (!f) return;
 
+    // Validaciones generales
     if (
       !f.nombre?.trim() ||
       !f.apellido?.trim() ||
-      !f.correo?.trim() ||
-      !f.password ||
-      f.password.length < 8
+      !f.correo?.trim()
     ) {
+      return;
+    }
+
+    // La contraseña es obligatoria solamente al crear
+    if (!f.id && (!f.password || f.password.length < 8)) {
+      return;
+    }
+
+    // Validar contraseña si se escribió al editar
+    if (f.id && f.password && f.password.length < 8) {
       return;
     }
 
@@ -166,17 +175,47 @@ export class UsuariosComponent implements OnInit {
       'Entrenador': 3
     };
 
-    const nuevoUsuario = {
+    const datos = {
       id_rol: idsRoles[f.rol as Rol],
       nombres: f.nombre.trim(),
       apellidos: f.apellido.trim(),
       correo: f.correo.trim(),
-      password: f.password
+      ...(f.password ? { password: f.password } : {})
     };
 
-    this.usuariosService.crear(nuevoUsuario).subscribe({
+    // EDITAR
+    if (f.id) {
+      this.usuariosService.actualizar(f.id, datos).subscribe({
+        next: (respuesta) => {
+          this.toast.ok(
+            respuesta.mensaje || 'Usuario actualizado correctamente'
+          );
+
+          this.form.set(null);
+          this.listarUsuarios();
+        },
+        error: (err) => {
+          console.error('Error al actualizar usuario:', err);
+
+          this.toast.error(
+            err.error?.mensaje || 'No se pudo actualizar el usuario.'
+          );
+        }
+      });
+
+      return;
+    }
+
+    // CREAR
+    this.usuariosService.crear({
+      ...datos,
+      password: f.password!
+    }).subscribe({
       next: (respuesta) => {
-        this.toast.ok(respuesta.mensaje || "Usuario creado correctamente");
+        this.toast.ok(
+          respuesta.mensaje || 'Usuario creado correctamente'
+        );
+
         this.form.set(null);
         this.listarUsuarios();
       },
@@ -184,12 +223,11 @@ export class UsuariosComponent implements OnInit {
         console.error('Error al crear usuario:', err);
 
         this.toast.error(
-          err.error?.mensaje ?? 'No se pudo registrar el usuario.'
+          err.error?.mensaje || 'No se pudo registrar el usuario.'
         );
       }
     });
   }
-
   // ==========================================
   // ACTIVAR / DESACTIVAR USUARIO
   // ==========================================
