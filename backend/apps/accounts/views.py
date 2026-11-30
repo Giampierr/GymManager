@@ -248,3 +248,26 @@ class UsuarioDesactivarView(APIView):
             },
             status=status.HTTP_404_NOT_FOUND
         )
+
+class UsuarioActivarView(APIView):
+
+    def patch(self, request, id_usuario):
+        try:
+            usuario = UsuarioService.cambiar_estado(
+                id_usuario,
+                Estado.ACTIVO
+            )
+
+            return Response({
+                "codigo": "USUARIO_ACTIVADO",
+                "mensaje": "Usuario activado correctamente",
+                "usuario": UsuarioRespuestaSerializer(
+                    UsuarioService._convertir_a_dto(usuario)
+                ).data
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({
+                "codigo": "ERROR",
+                "mensaje": str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)

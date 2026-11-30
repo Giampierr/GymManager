@@ -20,7 +20,6 @@ export class UsuariosService {
     return this.http.get<UsuarioRespuesta[]>(this.API);
   }
 
-  // Aquí agregaremos:
   // crear()
 
   crear(usuario: {
@@ -32,7 +31,20 @@ export class UsuariosService {
   }): Observable<any> {
     return this.http.post(this.API, usuario);
   }
-  // actualizar()
   // cambiarEstado()
+  desactivar(id: number): Observable<any> {
+    return this.http.patch(
+      `${this.API}${id}/desactivar/`,
+      {}
+    );
+  }
+
+  activar(id: number): Observable<any> {
+    return this.http.patch(
+      `${this.API}${id}/activar/`,
+      {}
+    );
+  }
+  //Actualizar
   // restablecerPassword()
 }

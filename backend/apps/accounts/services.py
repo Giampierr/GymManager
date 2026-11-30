@@ -204,26 +204,26 @@ class UsuarioService:
             UsuarioService._convertir_a_dto(usuario)
         )
 
-@staticmethod
-def cambiar_estado(
-        id_usuario: int,
-        estado: Estado
-    ) -> ResultadoServicio:
+    @staticmethod
+    def cambiar_estado(
+            id_usuario: int,
+            estado: Estado
+        ) -> ResultadoServicio:
 
-        usuario = UsuarioRepository.obtener_por_id(id_usuario)
+            usuario = UsuarioRepository.obtener_por_id(id_usuario)
 
-        if usuario is None:
+            if usuario is None:
+                return ResultadoServicio(
+                    ResultadoUsuario.USUARIO_NO_ENCONTRADO,
+                    "Usuario no encontrado"
+                )
+
+            usuario.estado = estado
+
+            UsuarioRepository.guardar(usuario)
+
             return ResultadoServicio(
-                ResultadoUsuario.USUARIO_NO_ENCONTRADO,
-                "Usuario no encontrado"
+                ResultadoUsuario.USUARIO_ACTUALIZADO,
+                "Estado actualizado correctamente",
+                UsuarioService._convertir_a_dto(usuario)
             )
-
-        usuario.estado = estado
-
-        UsuarioRepository.guardar(usuario)
-
-        return ResultadoServicio(
-            ResultadoUsuario.USUARIO_ACTUALIZADO,
-            "Estado actualizado correctamente",
-            UsuarioService._convertir_a_dto(usuario)
-        )

@@ -195,7 +195,27 @@ export class UsuariosComponent implements OnInit {
   // ==========================================
 
   toggle(u: Usuario): void {
-    // Pendiente: conectar PATCH con Django.
+    const peticion = u.activo
+      ? this.usuariosService.desactivar(u.id)
+      : this.usuariosService.activar(u.id);
+
+    peticion.subscribe({
+      next: (respuesta) => {
+        this.toast.ok(
+          respuesta.mensaje || 'Estado del usuario actualizado correctamente'
+        );
+
+        this.aToggle.set(null);
+        this.listarUsuarios();
+      },
+      error: (err) => {
+        console.error('Error al cambiar estado:', err);
+
+        this.toast.error(
+          err.error?.mensaje || 'No se pudo actualizar el estado del usuario'
+        );
+      }
+    });
   }
 
   // ==========================================
