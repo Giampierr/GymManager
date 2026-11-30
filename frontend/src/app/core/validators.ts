@@ -6,7 +6,7 @@ export const validarDocumento = (t: TipoDocumento, v: string) =>
   t === 'Dni' ? validarDni(v) : validarCarnet(v);
 export const validarTelefono = (v: string) => /^9\d{8}$/.test(v);
 export const validarCorreo = (v: string) => /^[\w.-]+@[\w.-]+\.\w+$/.test(v);
-export const HOY = '2026-11-03';
+export const HOY = new Date().toISOString().split('T')[0];
 export const hoyISO = () => HOY;
 export const esFutura = (f: string) => f > HOY;
 export const sumarDias = (iso: string, d: number) => {
