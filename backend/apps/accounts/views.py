@@ -215,59 +215,39 @@ class UsuarioActualizarView(APIView):
 class UsuarioDesactivarView(APIView):
 
     def patch(self, request, id_usuario):
-
         resultado = UsuarioService.cambiar_estado(
             id_usuario,
             Estado.INACTIVO
         )
 
-        if resultado.codigo == ResultadoUsuario.USUARIO_ACTUALIZADO:
-
-            usuario = resultado.datos
-
-            return Response(
-                {
-                    "codigo": resultado.codigo.value,
-                    "mensaje": resultado.mensaje,
-                    "usuario": {
-                        "id_usuario": usuario.id_usuario,
-                        "rol": usuario.rol,
-                        "nombres": usuario.nombres,
-                        "apellidos": usuario.apellidos,
-                        "correo": usuario.correo,
-                        "estado": usuario.estado
-                    }
-                },
-                status=status.HTTP_200_OK
-            )
-
-        return Response(
-            {
-                "codigo": resultado.codigo.value,
+        if resultado.datos is None:
+            return Response({
+                "codigo": resultado.codigo.name,
                 "mensaje": resultado.mensaje
-            },
-            status=status.HTTP_404_NOT_FOUND
-        )
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        return Response({
+            "codigo": resultado.codigo.name,
+            "mensaje": resultado.mensaje,
+            "usuario": UsuarioRespuestaSerializer(resultado.datos).data
+        }, status=status.HTTP_200_OK)
 
 class UsuarioActivarView(APIView):
 
     def patch(self, request, id_usuario):
-        try:
-            usuario = UsuarioService.cambiar_estado(
-                id_usuario,
-                Estado.ACTIVO
-            )
+        resultado = UsuarioService.cambiar_estado(
+            id_usuario,
+            Estado.ACTIVO
+        )
 
+        if resultado.datos is None:
             return Response({
-                "codigo": "USUARIO_ACTIVADO",
-                "mensaje": "Usuario activado correctamente",
-                "usuario": UsuarioRespuestaSerializer(
-                    UsuarioService._convertir_a_dto(usuario)
-                ).data
-            }, status=status.HTTP_200_OK)
+                "codigo": resultado.codigo.name,
+                "mensaje": resultado.mensaje
+            }, status=status.HTTP_404_NOT_FOUND)
 
-        except Exception as e:
-            return Response({
-                "codigo": "ERROR",
-                "mensaje": str(e)
-            }, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            "codigo": resultado.codigo.name,
+            "mensaje": resultado.mensaje,
+            "usuario": UsuarioRespuestaSerializer(resultado.datos).data
+        }, status=status.HTTP_200_OK)
